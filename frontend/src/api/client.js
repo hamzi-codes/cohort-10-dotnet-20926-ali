@@ -58,3 +58,15 @@ export const lookupsApi = {
   users: () => apiFetch('/api/users'),
   categories: () => apiFetch('/api/categories'),
 }
+
+export const usersApi = {
+  me: () => apiFetch('/api/users/me'),
+  manage: () => apiFetch('/api/users/manage'),
+  changeRole: (id, role) => apiFetch(`/api/users/${id}/role`, { method: 'PUT', body: { role } }),
+}
+
+export const categoriesApi = {
+  create: (category) => apiFetch('/api/categories', { method: 'POST', body: category }),
+  update: (id, category) => apiFetch(`/api/categories/${id}`, { method: 'PUT', body: category }),
+  remove: (id) => apiFetch(`/api/categories/${id}`, { method: 'DELETE' }),
+}
