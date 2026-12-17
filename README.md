@@ -79,14 +79,18 @@ dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=TaskManagementDb;User Id=sa;Password=<YourStrong!Passw0rd>;TrustServerCertificate=True"
 ```
 
-### 2. Configure the JWT signing key
+### 2. Set the JWT signing key
 
-`appsettings.Development.json` contains a **development-only** key so the app runs out of the box.
-For any other environment, set a random key of at least 32 characters through user secrets or an
-environment variable (`Jwt__Key`), never in a committed file:
+No key is committed. In Development, store a random one (32+ characters) in user secrets:
 
 ```bash
-dotnet user-secrets set "Jwt:Key" "<at-least-32-random-characters>"
+dotnet user-secrets set "Jwt:Key" "<at-least-32-random-characters>" --project src/TaskManagement.Api
+```
+
+Outside Development, user secrets are not loaded. Use an environment variable:
+
+```bash
+export Jwt__Key="<at-least-32-random-characters>"      # PowerShell: $env:Jwt__Key="..."
 ```
 
 The app refuses to start if the key is missing or too short.
@@ -142,7 +146,12 @@ via `UseSerilogRequestLogging`.
 ```bash
 cd backend
 dotnet test
+
+cd ../frontend
+npm test
 ```
+
+The same checks run in GitHub Actions on every push and pull request.
 
 ## Running the frontend
 
@@ -166,7 +175,7 @@ so start the backend first. To call a different API, copy `.env.example` to `.en
 | `/tasks/:id`  | Task detail (stub) |
 | `/profile`    | User profile |
 
-Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
+Other scripts: `npm test`, `npm run build`, `npm run lint`, `npm run preview`.
 
 ## Code quality
 

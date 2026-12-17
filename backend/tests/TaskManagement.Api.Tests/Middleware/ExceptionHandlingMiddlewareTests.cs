@@ -46,6 +46,29 @@ public class ExceptionHandlingMiddlewareTests
     }
 
     [Fact]
+    public async Task ForbiddenException_UsesReadableTitle()
+    {
+        var (status, body) = await InvokeAsync(new ForbiddenException("Not your task."));
+
+        Assert.Equal(StatusCodes.Status403Forbidden, status);
+        Assert.Equal("Forbidden", body.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task CancelledRequest_IsNotReportedAsServerError()
+    {
+        var middleware = new ExceptionHandlingMiddleware(
+            _ => throw new OperationCanceledException(),
+            NullLogger<ExceptionHandlingMiddleware>.Instance,
+            new FakeHostEnvironment("Production"));
+        var context = new DefaultHttpContext { RequestAborted = new CancellationToken(canceled: true) };
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+    }
+
+    [Fact]
     public async Task UnexpectedException_Returns500WithoutLeakingDetailsInProduction()
     {
         var (status, body) = await InvokeAsync(new InvalidOperationException("secret internals"));

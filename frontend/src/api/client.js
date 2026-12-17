@@ -1,15 +1,16 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
-const TOKEN_KEY = 'tm_token'
+import { clearSession, getSession } from '../auth/session'
 
-export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+
+function errorMessage(data, status) {
+  const fieldErrors = Object.values(data?.errors ?? {}).flat()
+  if (fieldErrors.length > 0) return fieldErrors.join(' ')
+  return data?.detail ?? data?.title ?? `Request failed (${status})`
 }
 
 /** Small fetch wrapper that adds the JWT and turns ProblemDetails errors into exceptions. */
-export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}) {
-  const token = tokenStore.get()
+export async function apiFetch(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
+  const token = auth ? getSession()?.token : null
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: {
@@ -24,8 +25,9 @@ export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}
   const data = isJson ? await response.json() : null
 
   if (!response.ok) {
-    const message = data?.detail ?? data?.title ?? `Request failed (${response.status})`
-    const error = new Error(message)
+    // The server rejected this token, unless a newer one replaced it meanwhile.
+    if (response.status === 401 && token && getSession()?.token === token) clearSession()
+    const error = new Error(errorMessage(data, response.status))
     error.status = response.status
     throw error
   }
@@ -33,9 +35,9 @@ export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}
 }
 
 export const authApi = {
-  login: (email, password) => apiFetch('/api/auth/login', { method: 'POST', body: { email, password } }),
+  login: (email, password) => apiFetch('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   register: (fullName, email, password) =>
-    apiFetch('/api/auth/register', { method: 'POST', body: { fullName, email, password } }),
+    apiFetch('/api/auth/register', { method: 'POST', body: { fullName, email, password }, auth: false }),
 }
 
 export const tasksApi = {

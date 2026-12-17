@@ -1,51 +1,31 @@
-import { createContext, useCallback, useMemo, useState } from 'react'
-import { authApi, tokenStore } from '../api/client'
-
-const USER_KEY = 'tm_user'
+import { createContext, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { authApi } from '../api/client'
+import { clearSession, getSession, saveSession, subscribe } from './session'
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext(null)
 
-function readStoredUser() {
-  try {
-    const raw = localStorage.getItem(USER_KEY)
-    return raw && tokenStore.get() ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readStoredUser)
+  const session = useSyncExternalStore(subscribe, getSession)
+  const user = session?.user ?? null
 
-  const saveSession = useCallback((response) => {
-    tokenStore.set(response.token)
-    const sessionUser = {
-      id: response.userId,
-      fullName: response.fullName,
-      email: response.email,
-      role: response.role,
-    }
-    localStorage.setItem(USER_KEY, JSON.stringify(sessionUser))
-    setUser(sessionUser)
-  }, [])
+  // Sign out as soon as the token expires.
+  useEffect(() => {
+    if (!session) return undefined
+    const timer = setTimeout(clearSession, Date.parse(session.expiresAt) - Date.now())
+    return () => clearTimeout(timer)
+  }, [session])
 
-  const login = useCallback(async (email, password) => saveSession(await authApi.login(email, password)), [saveSession])
+  const login = useCallback(async (email, password) => saveSession(await authApi.login(email, password)), [])
 
   const register = useCallback(
     async (fullName, email, password) => saveSession(await authApi.register(fullName, email, password)),
-    [saveSession],
+    [],
   )
 
-  const logout = useCallback(() => {
-    tokenStore.clear()
-    localStorage.removeItem(USER_KEY)
-    setUser(null)
-  }, [])
-
   const value = useMemo(
-    () => ({ user, isAdmin: user?.role === 'Admin', login, register, logout }),
-    [user, login, register, logout],
+    () => ({ user, isAdmin: user?.role === 'Admin', login, register, logout: clearSession }),
+    [user, login, register],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

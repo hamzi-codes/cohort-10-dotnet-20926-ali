@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using TaskManagement.Api.Exceptions;
 
 namespace TaskManagement.Api.Middleware;
@@ -20,23 +21,27 @@ public class ExceptionHandlingMiddleware(
         {
             await next(context);
         }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            logger.LogInformation("Client cancelled {Method} {Path}", context.Request.Method, context.Request.Path);
+        }
         catch (Exception ex)
         {
+            if (context.Response.HasStarted)
+            {
+                logger.LogError(ex, "Unhandled exception after the response started; cannot write error body");
+                throw;
+            }
+
             await HandleExceptionAsync(context, ex);
         }
     }
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        if (context.Response.HasStarted)
-        {
-            logger.LogError(exception, "Unhandled exception after the response started; cannot write error body");
-            throw exception;
-        }
-
         var (status, title, detail) = exception switch
         {
-            AppException appEx => (appEx.StatusCode, appEx.StatusCode.ToString(), appEx.Message),
+            AppException appEx => (appEx.StatusCode, ReasonPhrases.GetReasonPhrase((int)appEx.StatusCode), appEx.Message),
             _ => (HttpStatusCode.InternalServerError,
                   "An unexpected error occurred.",
                   environment.IsDevelopment() ? exception.ToString() : null)

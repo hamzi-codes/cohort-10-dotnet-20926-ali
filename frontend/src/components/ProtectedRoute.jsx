@@ -8,5 +8,6 @@ export default function ProtectedRoute() {
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
-  return <Outlet />
+  // Remount the page when another account signs in, so old data is not shown.
+  return <Outlet key={user.id} />
 }
