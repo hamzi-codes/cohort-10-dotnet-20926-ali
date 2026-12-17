@@ -43,4 +43,12 @@ export const authApi = {
 export const tasksApi = {
   list: () => apiFetch('/api/tasks'),
   summary: () => apiFetch('/api/tasks/summary'),
+  get: (id) => apiFetch(`/api/tasks/${encodeURIComponent(id)}`),
+  create: (task) => apiFetch('/api/tasks', { method: 'POST', body: task }),
+  update: (id, task) => apiFetch(`/api/tasks/${encodeURIComponent(id)}`, { method: 'PUT', body: task }),
+}
+
+export const lookupsApi = {
+  users: () => apiFetch('/api/users'),
+  categories: () => apiFetch('/api/categories'),
 }
