@@ -71,7 +71,14 @@ input, select, textarea {
 .stat-value { font-size: 2rem; font-weight: 700; }
 .stat-label { color: var(--muted); }
 
-.task-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.button { display: inline-block; background: var(--accent); color: #fff; border-radius: 6px; padding: 0.5rem 1rem; text-decoration: none; }
+button.danger { background: var(--danger); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+.pager { justify-content: center; margin-top: 1rem; }
+.details { white-space: pre-wrap; }
 
 .task-form { display: grid; gap: 0.75rem; }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }

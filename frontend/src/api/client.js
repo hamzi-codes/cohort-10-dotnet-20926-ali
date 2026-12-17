@@ -41,11 +41,17 @@ export const authApi = {
 }
 
 export const tasksApi = {
-  list: () => apiFetch('/api/tasks'),
+  list: (query = {}) => {
+    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== '' && value != null))
+    return apiFetch(params.size > 0 ? `/api/tasks?${params}` : '/api/tasks')
+  },
   summary: () => apiFetch('/api/tasks/summary'),
   get: (id) => apiFetch(`/api/tasks/${encodeURIComponent(id)}`),
   create: (task) => apiFetch('/api/tasks', { method: 'POST', body: task }),
   update: (id, task) => apiFetch(`/api/tasks/${encodeURIComponent(id)}`, { method: 'PUT', body: task }),
+  changeStatus: (id, status) =>
+    apiFetch(`/api/tasks/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } }),
+  remove: (id) => apiFetch(`/api/tasks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }
 
 export const lookupsApi = {
