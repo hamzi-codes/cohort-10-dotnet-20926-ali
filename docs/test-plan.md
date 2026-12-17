@@ -41,5 +41,10 @@ CI runs the same on every push. A change is merged only when CI is green.
 | TC-15 | Bad title, priority, status, date, category or assignee | 400 | FR-11, FR-10 | `ApiEndpointTests`, `TaskServiceTests` |
 | TC-16 | Fill in and save the task form; server error | Sends values; shows message | FR-05, FR-08 | `TaskFormPage.test.jsx` |
 | TC-17 | Look up assignees | No email or password data | NFR-01 | `ApiEndpointTests` |
+| TC-18 | Search (including `%`), each filter, a page of results | Matching tasks and total | FR-15 | `TaskServiceTests` |
+| TC-19 | Page size over 100, page 0, unknown status | 400 | NFR-04 | `ApiEndpointTests` |
+| TC-20 | List screen: links, filter change, empty result | Correct requests and text | FR-06, FR-15 | `TaskListPage.test.jsx` |
+| TC-21 | Detail screen: status, delete with confirm, hidden actions | As permitted | FR-07, FR-09, FR-12 | `TaskDetailPage.test.jsx` |
+| TC-22 | Overdue marking | Only unfinished, past-due tasks | FR-11 | `format.test.js` |
 
 Cases for later sprints are added with their features.

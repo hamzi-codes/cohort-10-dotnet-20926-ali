@@ -4,7 +4,7 @@
 |--------|------|---------|--------|--------|
 | 0 | Foundation and review fixes | 27 Nov – 17 Dec | `feature/initial-setup` | Done |
 | 1 | Task create, edit, delete, assign | 18 – 22 Dec | `feature/sprint-1-task-crud` | Done 17 Dec |
-| 2 | Task list, filters, detail | 23 – 27 Dec | `feature/sprint-2-task-list` | Planned |
+| 2 | Task list, filters, detail | 23 – 27 Dec | `feature/sprint-2-task-list` | Done 17 Dec |
 | 3 | Profile and administration | 28 – 31 Dec | `feature/sprint-3-profile-admin` | Planned |
 | 4 | Quality and guides | 1 – 4 Jan | `feature/sprint-4-quality` | Planned |
 | 5 | Optional features | 5 – 8 Jan | `feature/sprint-5-extras` | Planned |
@@ -34,13 +34,13 @@ Stories: US-05 to US-08.
 
 Review: delete and status buttons arrive with the detail screen in sprint 2.
 
-## Sprint 2
+## Sprint 2 — Done
 Stories: US-09 to US-11.
 
-- [ ] Search, filters and paging in the API
-- [ ] Task list screen
-- [ ] Task detail screen with status change and delete
-- [ ] Tests
+- [x] Search, filters and paging in the API
+- [x] Task list screen
+- [x] Task detail screen with status change and delete
+- [x] Tests
 
 ## Sprint 3
 Stories: US-12 to US-15.
