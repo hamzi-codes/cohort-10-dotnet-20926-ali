@@ -1,0 +1,63 @@
+# Sprint backlog
+
+| Sprint | Goal | Planned | Branch | Status |
+|--------|------|---------|--------|--------|
+| 0 | Foundation and review fixes | 27 Nov – 17 Dec | `feature/initial-setup` | Done |
+| 1 | Task create, edit, delete, assign | 18 – 22 Dec | `feature/sprint-1-task-crud` | Planned |
+| 2 | Task list, filters, detail | 23 – 27 Dec | `feature/sprint-2-task-list` | Planned |
+| 3 | Profile and administration | 28 – 31 Dec | `feature/sprint-3-profile-admin` | Planned |
+| 4 | Quality and guides | 1 – 4 Jan | `feature/sprint-4-quality` | Planned |
+| 5 | Optional features | 5 – 8 Jan | `feature/sprint-5-extras` | Planned |
+
+9 – 11 January is buffer before the deadline.
+
+## Sprint 0 — Done
+Stories: US-01 to US-04.
+
+- [x] Solution, EF Core schema, first migration
+- [x] JWT register and login, dashboard counts, React shell
+- [x] Serilog and global exception handling
+- [x] Code review fixes (signing key, async log sink, duplicate email, session handling, enum names)
+- [x] CI: tests, lint, build, SQL Server smoke test
+
+Review: smoke test passes on SQL Server. Note: Windows Smart App Control can block local builds, so CI is the reference run.
+
+## Sprint 1
+Stories: US-05 to US-08.
+
+- [ ] Task service with permission rules
+- [ ] Create, read, update, status and delete endpoints
+- [ ] User and category lookup endpoints
+- [ ] Due date stored as a date (migration)
+- [ ] New / edit task form
+- [ ] Service and API tests
+
+## Sprint 2
+Stories: US-09 to US-11.
+
+- [ ] Search, filters and paging in the API
+- [ ] Task list screen
+- [ ] Task detail screen with status change and delete
+- [ ] Tests
+
+## Sprint 3
+Stories: US-12 to US-15.
+
+- [ ] Profile endpoint and screen
+- [ ] Admin screen for roles and categories
+- [ ] Dashboard cards link to filtered lists
+- [ ] Rate limiting on sign-in
+- [ ] Tests
+
+## Sprint 4
+Stories: US-16, US-17.
+
+- [ ] SonarQube analysis and coverage
+- [ ] README, user manual
+- [ ] Full regression against the test plan
+
+## Sprint 5
+Stories: US-18, US-19.
+
+- [ ] CSV export and import
+- [ ] SignalR updates

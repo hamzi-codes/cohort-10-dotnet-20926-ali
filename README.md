@@ -10,6 +10,8 @@ regular users see the tasks assigned to or created by them.
 > logging, error handling and read-only task endpoints are in place. Task create/update/delete,
 > assignment and the full UI come in follow-up feature branches.
 
+Project documents (requirements, design, wireframes, backlogs, test plan) are in [docs/](docs/README.md).
+
 ## Tech stack
 
 | Layer     | Tech |
