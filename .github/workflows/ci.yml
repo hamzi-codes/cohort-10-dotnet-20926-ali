@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'feature/**']
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test backend/TaskManagement.sln
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Applies the migrations to a real SQL Server and calls the running API.
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Ci-only-Passw0rd
+        ports:
+          - 1433:1433
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Server=localhost,1433;Database=TaskManagementDb;User Id=sa;Password=Ci-only-Passw0rd;TrustServerCertificate=True
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Create a throwaway signing key
+        run: echo "Jwt__Key=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Apply migrations
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet build
+          for attempt in 1 2 3 4 5 6; do
+            dotnet ef database update --no-build -p src/TaskManagement.Api && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: Smoke test the API
+        working-directory: backend
+        run: bash ../scripts/smoke-test.sh
