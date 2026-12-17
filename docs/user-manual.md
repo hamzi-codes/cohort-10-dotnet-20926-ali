@@ -8,6 +8,8 @@ Screenshots use sample data.
 - [Find tasks](#find-tasks)
 - [Create or edit a task](#create-or-edit-a-task)
 - [Open, update and delete a task](#open-update-and-delete-a-task)
+- [Export and import](#export-and-import)
+- [Live updates](#live-updates)
 - [Profile and log out](#profile-and-log-out)
 - [Administration](#administration)
 - [Messages you may see](#messages-you-may-see)
@@ -53,6 +55,29 @@ Select a title in the list to see all details.
 - Deleting asks for confirmation and cannot be undone.
 
 ![Task detail](images/task-detail.png)
+
+## Export and import
+On **Tasks**:
+
+- **Export CSV** downloads the tasks that match the current filters.
+- **Import CSV** creates tasks from a file. You become their creator.
+
+The first line names the columns. Only **Title** is required.
+
+```csv
+Title,Description,Priority,Status,DueDate,Category,Assignee
+Prepare demo,Slides and data,High,Pending,2027-01-08,Work,
+```
+
+- **Priority:** Low, Medium or High. **Status:** Pending, InProgress or Completed.
+- **DueDate:** year-month-day, for example 2027-01-08.
+- **Category** and **Assignee** must match an existing name.
+- A file can hold 500 tasks and 1 MB. Rows with a mistake are skipped and listed; the rest are saved.
+
+Spreadsheets may change date formats. Save as CSV and check dates before importing.
+
+## Live updates
+The dashboard, task list and task detail refresh by themselves when someone changes a task you can see.
 
 ## Profile and log out
 **Profile** shows your name, email, role and joining date. **Log out** is there and in the top bar.

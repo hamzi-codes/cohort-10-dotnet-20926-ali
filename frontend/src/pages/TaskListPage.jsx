@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { lookupsApi, tasksApi } from '../api/client'
+import { useTaskUpdates } from '../api/useTaskUpdates'
+import CsvActions from '../components/CsvActions'
 import { PRIORITIES, STATUSES, formatDay, isOverdue, statusLabel } from '../utils/format'
 
 const FILTERS = ['search', 'status', 'priority', 'categoryId', 'assigneeId']
@@ -14,6 +16,9 @@ export default function TaskListPage() {
   const [lookups, setLookups] = useState({ users: [], categories: [] })
   const page = Number(params.get('page')) || 1
   const query = params.toString()
+  // Both grow when the list is out of date: a change elsewhere, or an import here.
+  const version = useTaskUpdates()
+  const [imports, setImports] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -42,7 +47,7 @@ export default function TaskListPage() {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [query])
+  }, [query, version, imports])
 
   const change = (name, value) =>
     setParams(
@@ -87,6 +92,11 @@ export default function TaskListPage() {
         {filter('categoryId', 'Category', lookups.categories.map((c) => [c.id, c.name]))}
         {filter('assigneeId', 'Assignee', lookups.users.map((u) => [u.id, u.fullName]))}
       </div>
+
+      <CsvActions
+        filters={Object.fromEntries(FILTERS.map((name) => [name, params.get(name)]))}
+        onImported={() => setImports((n) => n + 1)}
+      />
 
       {error && <p className="error" role="alert">{error}</p>}
       {!result && !error && <p className="muted">Loading…</p>}

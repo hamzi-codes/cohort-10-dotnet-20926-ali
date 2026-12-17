@@ -11,6 +11,7 @@ using Serilog;
 using TaskManagement.Api.Auth;
 using TaskManagement.Api.Data;
 using TaskManagement.Api.Entities;
+using TaskManagement.Api.Hubs;
 using TaskManagement.Api.Middleware;
 using TaskManagement.Api.Services;
 
@@ -54,6 +55,20 @@ try
                 ValidateLifetime = true,
                 ClockSkew = TimeSpan.FromMinutes(1)
             };
+            // Browsers cannot set headers on a WebSocket, so the hub takes the token from the query.
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    var token = context.Request.Query["access_token"];
+                    if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(TaskHub.Path))
+                    {
+                        context.Token = token;
+                    }
+
+                    return Task.CompletedTask;
+                }
+            };
         });
 
     builder.Services.AddAuthorizationBuilder()
@@ -65,6 +80,9 @@ try
     builder.Services.AddScoped<ITokenService, JwtTokenService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<ITaskService, TaskService>();
+    builder.Services.AddScoped<ITaskTransferService, TaskTransferService>();
+    builder.Services.AddSingleton<ITaskNotifier, SignalRTaskNotifier>();
+    builder.Services.AddSignalR();
     builder.Services.AddScoped<IUserService, UserService>();
     builder.Services.AddScoped<ICategoryService, CategoryService>();
     builder.Services.AddScoped<AdminSeeder>();
@@ -125,6 +143,7 @@ try
     app.UseRateLimiter();
 
     app.MapControllers();
+    app.MapHub<TaskHub>(TaskHub.Path, options => options.CloseOnAuthenticationExpiration = true);
     app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();
 
     await using (var scope = app.Services.CreateAsyncScope())

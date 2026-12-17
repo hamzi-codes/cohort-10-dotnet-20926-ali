@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { tasksApi } from '../api/client'
+import { useTaskUpdates } from '../api/useTaskUpdates'
 import { useAuth } from '../auth/useAuth'
 
 export default function DashboardPage() {
   const { isAdmin } = useAuth()
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState(null)
+  const version = useTaskUpdates()
 
   useEffect(() => {
     let cancelled = false
@@ -17,7 +19,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [version])
 
   return (
     <section>

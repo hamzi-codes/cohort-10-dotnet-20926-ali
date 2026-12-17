@@ -27,6 +27,37 @@ public class ApiEndpointTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Tasks_CanBeImportedFromAFileAndExported()
+    {
+        var (client, _) = await SignUpAsync("csv@example.com");
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("Title,Priority\nFrom a file,High\nBad row,Urgent\n"), "file", "tasks.csv" }
+        };
+
+        var imported = await client.PostAsync("/api/tasks/import", form);
+        var exported = await client.GetAsync("/api/tasks/export?priority=High");
+
+        Assert.Equal(HttpStatusCode.OK, imported.StatusCode);
+        var result = await imported.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, result.GetProperty("imported").GetInt32());
+        Assert.Equal(3, Assert.Single(result.GetProperty("errors").EnumerateArray()).GetProperty("row").GetInt32());
+        Assert.Equal("text/csv", exported.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("From a file", await exported.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Import_WithoutAFile_ReturnsBadRequest()
+    {
+        var (client, _) = await SignUpAsync("nofile@example.com");
+        using var form = new MultipartFormDataContent { { new StringContent("x"), "other" } };
+
+        var response = await client.PostAsync("/api/tasks/import", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Register_Twice_ReturnsConflict()
     {
         var client = factory.CreateClient();

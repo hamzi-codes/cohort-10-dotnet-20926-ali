@@ -19,6 +19,7 @@ public sealed class TaskServiceTests : IDisposable
     private readonly TestDatabase _database = new();
     private readonly AppDbContext _db;
     private readonly TaskService _service;
+    private readonly FakeNotifier _notifier = new();
 
     public TaskServiceTests()
     {
@@ -29,7 +30,7 @@ public sealed class TaskServiceTests : IDisposable
         }
 
         _db.SaveChanges();
-        _service = new TaskService(_db, TimeProvider.System, NullLogger<TaskService>.Instance);
+        _service = new TaskService(_db, TimeProvider.System, _notifier, NullLogger<TaskService>.Instance);
     }
 
     private Task<TaskDetailDto> CreateAsync(string title = "Write report") =>
@@ -55,6 +56,18 @@ public sealed class TaskServiceTests : IDisposable
         Assert.Equal("Creator", task.CreatedByName);
         Assert.Equal(DateTimeKind.Utc, task.CreatedAt.Kind);
         Assert.True(task.CanEdit);
+    }
+
+    [Fact]
+    public async Task Changes_AreAnnouncedToEveryoneInvolved()
+    {
+        var task = await CreateAsync();
+        await _service.UpdateAsync(Creator, task.Id, new TaskRequest("Moved", AssigneeId: Stranger.Id));
+        await _service.DeleteAsync(Creator, task.Id);
+
+        Assert.Equal(
+            [[Creator.Id, Assignee.Id], [Creator.Id, Stranger.Id, Assignee.Id], [Creator.Id, Stranger.Id]],
+            _notifier.Calls.Select(ids => ids.ToArray()));
     }
 
     [Theory]

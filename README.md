@@ -14,6 +14,8 @@ manage categories and roles.
 - Create, edit, delete and assign tasks
 - Search, filters and paging
 - Dashboard counts and profile
+- CSV export and import
+- Live updates with SignalR
 - Serilog logging and global error handling
 - Rate limiting on sign-in
 
@@ -21,7 +23,7 @@ manage categories and roles.
 
 | Layer | Technology |
 |-------|------------|
-| API | ASP.NET Core (.NET 10), Entity Framework Core 10, SQL Server, Serilog |
+| API | ASP.NET Core (.NET 10), Entity Framework Core 10, SQL Server, SignalR, CsvHelper, Serilog |
 | Web | React 19, Vite, React Router |
 | Tests | xUnit, Vitest, Testing Library, Playwright |
 | Quality | SonarQube, CodeRabbit, oxlint, GitHub Actions |
@@ -53,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Requests to `/api` are forwarded to the API.
+Open `http://localhost:5173`. Requests to `/api` and `/hubs` are forwarded to the API.
 
 ## Configuration
 
@@ -96,7 +98,7 @@ CodeRabbit reviews pull requests to `main` and `develop`.
 ## Layout
 
 ```
-backend/src/TaskManagement.Api/    Controllers, Services, Data, Entities, Dtos, Auth, Middleware
+backend/src/TaskManagement.Api/    Controllers, Services, Data, Entities, Dtos, Auth, Hubs, Middleware
 backend/tests/                     xUnit tests
 frontend/src/                      pages, components, auth, api
 frontend/e2e/                      browser tests

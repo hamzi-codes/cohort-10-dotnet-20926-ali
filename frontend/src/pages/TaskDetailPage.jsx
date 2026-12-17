@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { tasksApi } from '../api/client'
+import { useTaskUpdates } from '../api/useTaskUpdates'
 import { STATUSES, formatDay, isOverdue, statusLabel } from '../utils/format'
 
 export default function TaskDetailPage() {
@@ -13,17 +14,23 @@ function TaskDetail({ id }) {
   const [task, setTask] = useState(null)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const version = useTaskUpdates()
 
   useEffect(() => {
     let cancelled = false
     tasksApi
       .get(id)
       .then((data) => !cancelled && setTask(data))
-      .catch((err) => !cancelled && setError(err.message))
+      .catch((err) => {
+        if (cancelled) return
+        // Deleted or no longer shared: stop showing the old copy.
+        if (err.status === 404) setTask(null)
+        setError(err.message)
+      })
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, version])
 
   const run = async (action) => {
     setError(null)

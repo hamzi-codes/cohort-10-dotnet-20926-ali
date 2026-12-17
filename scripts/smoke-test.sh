@@ -26,5 +26,8 @@ curl -sf -G -H "$auth" --data-urlencode 'search=%x' "$base/api/tasks" | jq -e '.
 curl -sf -H "$auth" "$base/api/tasks/$id" | jq -e '.dueDate == "2027-01-11" and (.createdAt | endswith("Z"))'
 curl -sf -X PATCH -H "$auth" -H "$json" -d '{"status":"Completed"}' "$base/api/tasks/$id/status" >/dev/null
 curl -sf -H "$auth" "$base/api/tasks?status=Completed&page=1&pageSize=1" | jq -e '.total == 1'
+curl -sf -H "$auth" "$base/api/tasks/export" | grep -F '100% [done] _ok' >/dev/null
+printf 'Title,DueDate\nImported,2027-01-11\n' |
+  curl -sf -H "$auth" -F 'file=@-;filename=tasks.csv' "$base/api/tasks/import" | jq -e '.imported == 1'
 curl -sf -X DELETE -H "$auth" "$base/api/tasks/$id"
 curl -sf -H "$auth" "$base/api/users/me" | jq -e '.role == "User"'

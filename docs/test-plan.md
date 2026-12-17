@@ -54,5 +54,9 @@ CI runs the same on every push. A change is merged only when CI is green.
 | TC-27 | Too many sign-in attempts | 429 | NFR-02 | `ApiEndpointTests` |
 | TC-28 | First admin from configuration | Created once; no promotion | FR-04 | `AdminServicesTests` |
 | TC-29 | Sign up to delete a task in a browser; admin adds a category | Succeeds | FR-01 to FR-17 | `e2e/app.spec.js` |
-
-Cases for later sprints are added with their features.
+| TC-30 | Export with filters, and as another user | Only visible, matching tasks | FR-20, NFR-03 | `TaskTransferServiceTests` |
+| TC-31 | Import valid and invalid rows | Valid saved; others reported by row | FR-20 | `TaskTransferServiceTests`, `ApiEndpointTests` |
+| TC-32 | Round trip, formula text, broken or oversized file | Same data; no formulas; 400 | FR-20 | `TaskCsvTests` |
+| TC-33 | Export and import buttons | Download; result shown | FR-20 | `CsvActions.test.jsx` |
+| TC-34 | Change a task while others are connected | Only involved users are told | FR-21, NFR-03 | `LiveUpdateTests`, `TaskServiceTests` |
+| TC-35 | Assign a task with the assignee on the dashboard | Count updates without reload | FR-21 | `e2e/app.spec.js`, `useTaskUpdates.test.jsx` |

@@ -6,8 +6,8 @@
 | 1 | Task create, edit, delete, assign | 18 – 22 Dec | `feature/sprint-1-task-crud` | Done 17 Dec |
 | 2 | Task list, filters, detail | 23 – 27 Dec | `feature/sprint-2-task-list` | Done 17 Dec |
 | 3 | Profile and administration | 28 – 31 Dec | `feature/sprint-3-profile-admin` | Done 17 Dec |
-| 4 | Quality and guides | 1 – 4 Jan | `feature/sprint-4-quality` | Planned |
-| 5 | Optional features | 5 – 8 Jan | `feature/sprint-5-extras` | Planned |
+| 4 | Quality and guides | 1 – 4 Jan | `feature/sprint-4-quality` | Done 17 Dec |
+| 5 | Optional features | 5 – 8 Jan | `feature/sprint-5-extras` | Done 17 Dec |
 
 9 – 11 January is buffer before the deadline.
 
@@ -52,15 +52,18 @@ Stories: US-12 to US-15.
 - [x] First admin from configuration
 - [x] Tests
 
-## Sprint 4
+## Sprint 4 — Done
 Stories: US-16, US-17.
 
-- [ ] SonarQube analysis and coverage
-- [ ] README, user manual
-- [ ] Full regression against the test plan
+- [x] SonarQube analysis and coverage
+- [x] README, user manual
+- [x] Full regression against the test plan
 
-## Sprint 5
+Review: quality gate passed with 81% coverage; reported promise warnings fixed.
+
+## Sprint 5 — Done
 Stories: US-18, US-19.
 
-- [ ] CSV export and import
-- [ ] SignalR updates
+- [x] CSV export and import
+- [x] SignalR updates
+- [x] Tests
