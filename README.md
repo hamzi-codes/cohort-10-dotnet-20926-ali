@@ -118,6 +118,10 @@ has ready-made requests (VS Code REST Client / Visual Studio / Rider).
 | POST   | `/api/auth/login`     | anonymous       | Log in, returns a JWT |
 | GET    | `/api/tasks`          | bearer token    | Tasks visible to the caller (admins: all) |
 | GET    | `/api/tasks/summary`  | bearer token    | Pending / in-progress / completed counts for the dashboard |
+| GET, PUT, DELETE | `/api/tasks/{id}` | bearer token | Read, update or delete a task |
+| POST   | `/api/tasks`          | bearer token    | Create a task |
+| PATCH  | `/api/tasks/{id}/status` | bearer token | Change status |
+| GET    | `/api/users`, `/api/categories` | bearer token | Lists for the task form |
 
 Errors are returned as RFC 7807 `application/problem+json` by `ExceptionHandlingMiddleware`.
 
@@ -173,7 +177,8 @@ so start the backend first. To call a different API, copy `.env.example` to `.en
 | `/signup`     | Sign up |
 | `/dashboard`  | Task counts by status (admins see all tasks) |
 | `/tasks`      | Task list |
-| `/tasks/new`  | New task (stub) |
+| `/tasks/new`  | New task |
+| `/tasks/:id/edit` | Edit task |
 | `/tasks/:id`  | Task detail (stub) |
 | `/profile`    | User profile |
 
