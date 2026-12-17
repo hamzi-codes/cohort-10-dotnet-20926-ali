@@ -97,6 +97,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run e2e
+      - name: Show the page at the point of failure
+        if: failure()
+        run: |
+          for file in frontend/test-results/*/error-context.md; do
+            echo "::error title=Page::$(sed 's/%/%25/g' "$file" | head -80 | awk '{printf "%s%%0A", $0}')"
+          done
       - name: Show the API log
         if: failure()
         run: tail -50 backend/api.log

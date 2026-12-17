@@ -4,6 +4,12 @@ const headers = { Authorization: `Basic ${Buffer.from(`${process.env.SONAR_TOKEN
 const admin = { Authorization: `Basic ${Buffer.from('admin:admin').toString('base64')}` }
 const key = 'cohort-10-dotnet-20926-ali'
 
+// Failures show up on the run page.
+process.on('uncaughtException', (error) => {
+  console.log(`::error title=SonarQube report::${error.message}`)
+  process.exit(1)
+})
+
 const get = async (path, auth = admin) => {
   const response = await fetch(`${host}${path}`, { headers: auth })
   if (!response.ok) throw new Error(`${path}: ${response.status}`)
