@@ -526,3 +526,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Playwright
+playwright-report/
+test-results/

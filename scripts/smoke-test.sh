@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Starts the API and walks through sign-up, login and the dashboard. Run from backend/.
+# Calls a running API to check the main paths on a real SQL Server.
 set -euo pipefail
 
 base=http://localhost:5014
-dotnet run --no-build --project src/TaskManagement.Api &
-api=$!
-trap 'kill $api' EXIT
+json='Content-Type: application/json'
 
 for _ in $(seq 30); do
   curl -sf "$base/health" >/dev/null && break
@@ -13,6 +11,20 @@ for _ in $(seq 30); do
 done
 
 user='{"fullName":"Smoke Test","email":"smoke@example.com","password":"Passw0rd!"}'
-curl -sf -H 'Content-Type: application/json' -d "$user" "$base/api/auth/register" >/dev/null
-token=$(curl -sf -H 'Content-Type: application/json' -d "$user" "$base/api/auth/login" | jq -r .token)
-curl -sf -H "Authorization: Bearer $token" "$base/api/tasks/summary" | jq -e '.total == 0'
+curl -sf -H "$json" -d "$user" "$base/api/auth/register" >/dev/null
+token=$(curl -sf -H "$json" -d "$user" "$base/api/auth/login" | jq -r .token)
+auth="Authorization: Bearer $token"
+
+curl -sf -H "$auth" "$base/api/tasks/summary" | jq -e '.total == 0'
+
+task='{"title":"100% [done] _ok","priority":"High","dueDate":"2027-01-11","categoryId":1}'
+id=$(curl -sf -H "$auth" -H "$json" -d "$task" "$base/api/tasks" | jq -r .id)
+
+# Wildcard characters must be searched as typed on SQL Server too.
+curl -sf -G -H "$auth" --data-urlencode 'search=% [done] _' "$base/api/tasks" | jq -e '.total == 1'
+curl -sf -G -H "$auth" --data-urlencode 'search=%x' "$base/api/tasks" | jq -e '.total == 0'
+curl -sf -H "$auth" "$base/api/tasks/$id" | jq -e '.dueDate == "2027-01-11" and (.createdAt | endswith("Z"))'
+curl -sf -X PATCH -H "$auth" -H "$json" -d '{"status":"Completed"}' "$base/api/tasks/$id/status" >/dev/null
+curl -sf -H "$auth" "$base/api/tasks?status=Completed&page=1&pageSize=1" | jq -e '.total == 1'
+curl -sf -X DELETE -H "$auth" "$base/api/tasks/$id"
+curl -sf -H "$auth" "$base/api/users/me" | jq -e '.role == "User"'

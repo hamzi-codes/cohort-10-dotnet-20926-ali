@@ -43,7 +43,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # Applies the migrations to a real SQL Server and calls the running API.
+  # Applies the migrations to a real SQL Server, then tests the running app.
   smoke:
     runs-on: ubuntu-latest
     services:
@@ -76,6 +76,61 @@ jobs:
             sleep 10
           done
           exit 1
-      - name: Smoke test the API
+      - name: Start the API
         working-directory: backend
-        run: bash ../scripts/smoke-test.sh
+        run: |
+          echo "Admin__Email=admin@example.com" >> "$GITHUB_ENV"
+          password="Aa1-$(openssl rand -hex 12)"
+          echo "Admin__Password=$password" >> "$GITHUB_ENV"
+          Admin__Email=admin@example.com Admin__Password="$password" \
+            nohup dotnet run --no-build --project src/TaskManagement.Api > api.log 2>&1 &
+      - name: Smoke test the API
+        run: bash scripts/smoke-test.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: End-to-end test in a browser
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Show the API log
+        if: failure()
+        run: tail -50 backend/api.log
+
+  sonar:
+    runs-on: ubuntu-latest
+    services:
+      sonarqube:
+        image: sonarqube:community
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+        ports:
+          - 9000:9000
+    env:
+      SONAR_HOST_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Wait for SonarQube
+        timeout-minutes: 6
+        run: until curl -s "$SONAR_HOST_URL/api/system/status" | grep -q '"UP"'; do sleep 5; done
+      - name: Create a token on this throwaway server
+        run: |
+          token=$(curl -sf -u admin:admin -X POST "$SONAR_HOST_URL/api/user_tokens/generate?name=ci" | jq -r .token)
+          echo "::add-mask::$token"
+          echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Analyse
+        run: bash scripts/sonar.sh
+      - name: Report
+        run: node scripts/sonar-report.mjs

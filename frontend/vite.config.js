@@ -4,7 +4,12 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  test: { environment: 'jsdom', environmentOptions: { jsdom: { url: 'http://localhost' } } },
+  test: {
+    include: ['src/**/*.test.{js,jsx}'],
+    environment: 'jsdom',
+    environmentOptions: { jsdom: { url: 'http://localhost' } },
+    coverage: { include: ['src/**/*.{js,jsx}'], reporter: ['text-summary', 'lcov'] },
+  },
   server: {
     port: 5173,
     // Forward /api calls to the ASP.NET Core API during development.
