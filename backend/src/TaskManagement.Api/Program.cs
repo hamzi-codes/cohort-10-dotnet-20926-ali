@@ -62,6 +62,8 @@ try
     builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
     builder.Services.AddScoped<ITokenService, JwtTokenService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
+    builder.Services.AddScoped<ITaskService, TaskService>();
+    builder.Services.AddScoped<ILookupService, LookupService>();
 
     // Allow the Vite dev server to call the API.
     const string FrontendCorsPolicy = "Frontend";

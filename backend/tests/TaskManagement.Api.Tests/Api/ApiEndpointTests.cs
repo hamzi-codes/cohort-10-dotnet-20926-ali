@@ -78,4 +78,68 @@ public class ApiEndpointTests(ApiFactory factory)
         Assert.Equal("InProgress", task.GetProperty("status").GetString());
         Assert.Equal("High", task.GetProperty("priority").GetString());
     }
+
+    [Fact]
+    public async Task Task_CanBeCreatedReadUpdatedAndDeleted()
+    {
+        var (client, _) = await SignUpAsync("crud@example.com");
+
+        var created = await client.PostAsJsonAsync("/api/tasks",
+            new { title = "Draft", priority = "Low", dueDate = "2027-01-11", categoryId = 1 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var url = created.Headers.Location!.ToString();
+
+        var updated = await client.PutAsJsonAsync(url, new { title = "Final", priority = "High" });
+        var moved = await client.PatchAsJsonAsync($"{url}/status", new { status = "Completed" });
+        var task = await client.GetFromJsonAsync<JsonElement>(url);
+        var deleted = await client.DeleteAsync(url);
+
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        Assert.Equal("Final", task.GetProperty("title").GetString());
+        Assert.Equal("Completed", task.GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Task_OfAnotherUser_IsHiddenAndAssigneeCannotEdit()
+    {
+        var (owner, _) = await SignUpAsync("boss@example.com");
+        var (helper, helperId) = await SignUpAsync("helper@example.com");
+        var (stranger, _) = await SignUpAsync("stranger@example.com");
+        var created = await owner.PostAsJsonAsync("/api/tasks", new { title = "Shared", assigneeId = helperId });
+        var url = created.Headers.Location!.ToString();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await helper.DeleteAsync(url)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("""{ "title": "   " }""")]
+    [InlineData("""{ "title": "x", "priority": "Urgent" }""")]
+    [InlineData("""{ "title": "x", "status": 2 }""")]
+    [InlineData("""{ "title": "x", "dueDate": "tomorrow" }""")]
+    public async Task Create_WithBadInput_ReturnsBadRequest(string json)
+    {
+        var (client, _) = await SignUpAsync($"{Guid.NewGuid():N}@example.com");
+
+        var response = await client.PostAsync("/api/tasks",
+            new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Lookups_ReturnPeopleWithoutPrivateFields()
+    {
+        var (client, _) = await SignUpAsync("lookup@example.com");
+
+        var users = await client.GetFromJsonAsync<JsonElement>("/api/users");
+        var categories = await client.GetFromJsonAsync<JsonElement>("/api/categories");
+
+        Assert.False(users[0].TryGetProperty("email", out _));
+        Assert.False(users[0].TryGetProperty("passwordHash", out _));
+        Assert.Equal(3, categories.GetArrayLength());
+    }
 }

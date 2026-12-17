@@ -69,6 +69,8 @@ jobs:
         run: |
           dotnet tool restore
           dotnet build
+          # Fails if the model changed without a migration.
+          dotnet ef migrations has-pending-model-changes --no-build -p src/TaskManagement.Api
           for attempt in 1 2 3 4 5 6; do
             dotnet ef database update --no-build -p src/TaskManagement.Api && exit 0
             sleep 10
