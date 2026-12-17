@@ -16,6 +16,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); }
 a { color: var(--accent); }
 
 button {
+  font: inherit;
   background: var(--accent);
   color: #fff;
   border: 0;
@@ -77,7 +78,7 @@ input, select, textarea {
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .button { display: inline-block; background: var(--accent); color: #fff; border-radius: 6px; padding: 0.5rem 1rem; text-decoration: none; }
 button.danger { background: var(--danger); }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); }
 th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
 .pager { justify-content: center; margin-top: 1rem; }
