@@ -17,7 +17,14 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - run: dotnet test backend/TaskManagement.sln
+      - name: Test
+        run: |
+          set -o pipefail
+          dotnet test backend/TaskManagement.sln 2>&1 | tee test.log && exit 0
+          # Show the failures on the run summary and the pull request.
+          details=$(grep -A6 -E "\[FAIL\]|error " test.log | head -60 | sed "s/%/%25/g" | awk "{printf \"%s%%0A\", \$0}")
+          echo "::error::$details"
+          exit 1
 
   frontend:
     runs-on: ubuntu-latest
