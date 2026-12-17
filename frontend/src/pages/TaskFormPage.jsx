@@ -66,7 +66,7 @@ function TaskForm({ id }) {
     setSaving(true)
     try {
       await (id ? tasksApi.update(id, toRequest(form)) : tasksApi.create(toRequest(form)))
-      navigate('/tasks')
+      void navigate('/tasks')
     } catch (err) {
       setError(err.message)
       setSaving(false)

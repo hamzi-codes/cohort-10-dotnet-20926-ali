@@ -7,7 +7,7 @@ export default function Layout() {
 
   const handleLogout = () => {
     logout()
-    navigate('/login')
+    void navigate('/login')
   }
 
   return (

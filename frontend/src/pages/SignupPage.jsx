@@ -15,7 +15,7 @@ export default function SignupPage() {
     setSubmitting(true)
     try {
       await register(form.fullName, form.email, form.password)
-      navigate('/dashboard', { replace: true })
+      void navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

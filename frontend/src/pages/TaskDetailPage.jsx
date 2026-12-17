@@ -41,9 +41,9 @@ function TaskDetail({ id }) {
 
   const remove = () => {
     if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return
-    run(async () => {
+    void run(async () => {
       await tasksApi.remove(id)
-      navigate('/tasks')
+      void navigate('/tasks')
     })
   }
 

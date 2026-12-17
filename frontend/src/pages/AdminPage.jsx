@@ -49,7 +49,7 @@ export default function AdminPage() {
 
   const removeCategory = (category) => {
     if (window.confirm(`Delete category "${category.name}"? Its tasks stay, without a category.`)) {
-      run(() => categoriesApi.remove(category.id))
+      void run(() => categoriesApi.remove(category.id))
     }
   }
 

@@ -16,7 +16,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(form.email, form.password)
-      navigate(location.state?.from?.pathname ?? '/dashboard', { replace: true })
+      void navigate(location.state?.from?.pathname ?? '/dashboard', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

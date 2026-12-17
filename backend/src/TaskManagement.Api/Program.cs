@@ -148,5 +148,3 @@ finally
     await Log.CloseAndFlushAsync();
 }
 
-// Exposed so integration tests can use WebApplicationFactory<Program>.
-public partial class Program;

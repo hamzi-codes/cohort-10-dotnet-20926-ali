@@ -33,9 +33,17 @@ const where = (component_, line) => `${component_.replace(`${key}:`, '')}:${line
 const lines = [
   `Quality gate: ${gate.projectStatus.status}`,
   component.measures.map((m) => `${m.metric}=${m.value}`).join(' '),
-  ...issues.map((i) => `${i.severity} ${i.rule} ${where(i.component, i.line)} ${i.message}`),
+  // Informational notes go last, so they never hide a real problem.
+  ...issues.toSorted((a, b) => Number(a.severity === 'INFO') - Number(b.severity === 'INFO')).map((i) => `${i.severity} ${i.rule} ${where(i.component, i.line)} ${i.message}`),
   ...hotspots.map((h) => `HOTSPOT ${h.ruleKey} ${where(h.component, h.line)} ${h.message}`),
 ]
 console.log(lines.join('\n'))
-console.log(`::notice title=SonarQube::${lines.join('\n').replaceAll('%', '%25').replaceAll('\n', '%0A')}`)
+
+// An annotation is cut after about 4000 characters, so send a long report in parts.
+const parts = ['']
+for (const line of lines) {
+  if (parts.at(-1).length + line.length > 3500) parts.push('')
+  parts[parts.length - 1] += `${line.replaceAll('%', '%25')}%0A`
+}
+parts.slice(0, 8).forEach((part, index) => console.log(`::notice title=SonarQube ${index + 1}::${part}`))
 if (gate.projectStatus.status === 'ERROR') process.exit(1)
