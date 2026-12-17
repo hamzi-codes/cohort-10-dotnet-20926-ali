@@ -20,6 +20,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         _connection.Open();
         builder.UseEnvironment("Testing");
         builder.UseSetting("Jwt:Key", "integration-test-signing-key-0123456789");
+        builder.UseSetting("RateLimiting:AuthPerMinute", "1000");
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();

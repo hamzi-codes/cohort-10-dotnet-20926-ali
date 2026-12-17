@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -63,7 +65,36 @@ try
     builder.Services.AddScoped<ITokenService, JwtTokenService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<ITaskService, TaskService>();
-    builder.Services.AddScoped<ILookupService, LookupService>();
+    builder.Services.AddScoped<IUserService, UserService>();
+    builder.Services.AddScoped<ICategoryService, CategoryService>();
+    builder.Services.AddScoped<AdminSeeder>();
+
+    // Slows down password guessing: a few sign-in calls per minute for each address.
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.AddPolicy(RateLimits.Auth, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>()
+                    .GetValue("RateLimiting:AuthPerMinute", 10),
+                Window = TimeSpan.FromMinutes(1)
+            }));
+        options.OnRejected = async (context, cancellationToken) =>
+        {
+            context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            await context.HttpContext.Response.WriteAsJsonAsync(
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status429TooManyRequests,
+                    Title = "Too Many Requests",
+                    Detail = "Too many attempts. Wait a minute and try again."
+                },
+                options: null,
+                contentType: "application/problem+json",
+                cancellationToken);
+        };
+    });
 
     // Allow the Vite dev server to call the API.
     const string FrontendCorsPolicy = "Frontend";
@@ -91,9 +122,18 @@ try
     app.UseCors(FrontendCorsPolicy);
     app.UseAuthentication();
     app.UseAuthorization();
+    app.UseRateLimiter();
 
     app.MapControllers();
     app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();
+
+    await using (var scope = app.Services.CreateAsyncScope())
+    {
+        if (app.Configuration["Admin:Email"] is { Length: > 0 })
+        {
+            await scope.ServiceProvider.GetRequiredService<AdminSeeder>().SeedAsync();
+        }
+    }
 
     await app.RunAsync();
 }

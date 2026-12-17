@@ -1,5 +1,9 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace TaskManagement.Api.Dtos;
 
-public record UserLookupDto(int Id, string FullName);
+public record CategoryDto(int Id, string Name, string? Description);
 
-public record CategoryDto(int Id, string Name);
+public record CategoryRequest(
+    [Required, StringLength(50)] string Name,
+    [StringLength(250)] string? Description = null);

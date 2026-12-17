@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using TaskManagement.Api.Auth;
 using TaskManagement.Api.Dtos;
 using TaskManagement.Api.Services;
 
@@ -8,6 +10,7 @@ namespace TaskManagement.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [AllowAnonymous]
+[EnableRateLimiting(RateLimits.Auth)]
 public class AuthController(IAuthService authService) : ControllerBase
 {
     [HttpPost("register")]
