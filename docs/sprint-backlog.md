@@ -5,7 +5,7 @@
 | 0 | Foundation and review fixes | 27 Nov – 17 Dec | `feature/initial-setup` | Done |
 | 1 | Task create, edit, delete, assign | 18 – 22 Dec | `feature/sprint-1-task-crud` | Done 17 Dec |
 | 2 | Task list, filters, detail | 23 – 27 Dec | `feature/sprint-2-task-list` | Done 17 Dec |
-| 3 | Profile and administration | 28 – 31 Dec | `feature/sprint-3-profile-admin` | Planned |
+| 3 | Profile and administration | 28 – 31 Dec | `feature/sprint-3-profile-admin` | Done 17 Dec |
 | 4 | Quality and guides | 1 – 4 Jan | `feature/sprint-4-quality` | Planned |
 | 5 | Optional features | 5 – 8 Jan | `feature/sprint-5-extras` | Planned |
 
@@ -42,14 +42,15 @@ Stories: US-09 to US-11.
 - [x] Task detail screen with status change and delete
 - [x] Tests
 
-## Sprint 3
+## Sprint 3 — Done
 Stories: US-12 to US-15.
 
-- [ ] Profile endpoint and screen
-- [ ] Admin screen for roles and categories
-- [ ] Dashboard cards link to filtered lists
-- [ ] Rate limiting on sign-in
-- [ ] Tests
+- [x] Profile endpoint and screen
+- [x] Admin screen for roles and categories
+- [x] Dashboard cards link to filtered lists
+- [x] Rate limiting on sign-in
+- [x] First admin from configuration
+- [x] Tests
 
 ## Sprint 4
 Stories: US-16, US-17.

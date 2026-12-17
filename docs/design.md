@@ -85,6 +85,7 @@ All routes except register, login and health need a bearer token.
 | GET | `/api/users` | People a task can be assigned to | 1 |
 | GET | `/api/categories` | Categories | 1 |
 | GET | `/api/users/me` | Profile | 3 |
+| GET | `/api/users/manage` | Users with roles (Admin) | 3 |
 | PUT | `/api/users/{id}/role` | Change role (Admin) | 3 |
 | POST, PUT, DELETE | `/api/categories` | Manage categories (Admin) | 3 |
 | GET, POST | `/api/tasks/export`, `/api/tasks/import` | CSV | 5 |
@@ -92,5 +93,7 @@ All routes except register, login and health need a bearer token.
 ## Cross-cutting
 
 - **Authentication:** JWT signed with HMAC SHA-256; the key comes from user secrets or `Jwt__Key`.
+- **First admin:** created at startup from `Admin:Email` and `Admin:Password`, if set.
+- **Rate limit:** 10 sign-in calls per minute per address, then `429`.
 - **Errors:** one middleware maps `AppException` types to 400, 401, 403, 404 and 409; anything else is 500 without details outside Development.
 - **Logging:** Serilog to console and a daily file through an async sink; one line per request plus named events (register, login, task changes).
