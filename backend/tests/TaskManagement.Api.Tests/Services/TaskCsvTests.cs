@@ -43,10 +43,19 @@ public class TaskCsvTests
         Assert.Equal("", rows[0].Description);
     }
 
+    [Fact]
+    public async Task Read_ShortRow_LeavesTheRestEmpty()
+    {
+        var row = Assert.Single(await ReadAsync("Title,Priority\nOnly a title\n"));
+
+        Assert.Equal(("Only a title", ""), (row.Title, row.Priority));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("Name,Priority\nTask,Low\n")]
     [InlineData("Title\nbad\"quote\n")]
+    [InlineData("Title\n\"never closed\n")]
     public async Task Read_UnusableFile_ThrowsBadRequest(string text)
     {
         await Assert.ThrowsAsync<BadRequestException>(() => ReadAsync(text));

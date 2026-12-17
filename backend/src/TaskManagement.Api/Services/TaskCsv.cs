@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using CsvHelper;
-using CsvHelper.Configuration;
 
 namespace TaskManagement.Api.Services;
 
@@ -61,20 +60,19 @@ public static class TaskCsv
     {
         ArgumentNullException.ThrowIfNull(stream);
 
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
-        {
-            PrepareHeaderForMatch = args => args.Header.Trim().ToUpperInvariant()
-        };
         using var reader = new StreamReader(stream);
-        using var csv = new CsvReader(reader, configuration);
+        using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
         var rows = new List<TaskCsvRow>();
 
         try
         {
-            if (!await csv.ReadAsync() || !csv.ReadHeader() || !HasTitleColumn(csv))
-            {
-                throw new Exceptions.BadRequestException("The file needs a header row with a Title column.");
-            }
+            var columns = await ReadColumnsAsync(csv);
+
+            // GetField, unlike TryGetField, reports broken quoting.
+            string Field(string name) =>
+                columns.TryGetValue(name, out var index) && index < csv.Parser.Count
+                    ? Restore(csv.GetField(index) ?? "").Trim()
+                    : "";
 
             while (await csv.ReadAsync())
             {
@@ -83,9 +81,6 @@ public static class TaskCsv
                 {
                     throw new Exceptions.BadRequestException($"A file can hold at most {MaxRows} tasks.");
                 }
-
-                string Field(string name) =>
-                    csv.TryGetField<string>(name.ToUpperInvariant(), out var value) ? Restore(value ?? "").Trim() : "";
 
                 rows.Add(new TaskCsvRow(
                     Field("Title"), Field("Description"), Field("Priority"), Field("Status"),
@@ -100,8 +95,23 @@ public static class TaskCsv
         return rows;
     }
 
-    private static bool HasTitleColumn(CsvReader csv) =>
-        csv.HeaderRecord?.Any(h => h.Trim().Equals("Title", StringComparison.OrdinalIgnoreCase)) == true;
+    /// <summary>Where each named column is, ignoring case and surrounding spaces.</summary>
+    private static async Task<Dictionary<string, int>> ReadColumnsAsync(CsvReader csv)
+    {
+        var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (await csv.ReadAsync() && csv.ReadHeader())
+        {
+            var header = csv.HeaderRecord ?? [];
+            for (var index = 0; index < header.Length; index++)
+            {
+                columns.TryAdd(header[index].Trim(), index);
+            }
+        }
+
+        return columns.ContainsKey("Title")
+            ? columns
+            : throw new Exceptions.BadRequestException("The file needs a header row with a Title column.");
+    }
 
     private static string Protect(string value) =>
         value.Length > 0 && FormulaStarts.Contains(value[0]) ? $"'{value}" : value;
