@@ -27,7 +27,7 @@ const gate = await get(`/api/qualitygates/project_status?projectKey=${key}`)
 const metrics = 'bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density'
 const { component } = await get(`/api/measures/component?component=${key}&metricKeys=${metrics}`)
 const { issues } = await get(`/api/issues/search?componentKeys=${key}&resolved=false&ps=100`)
-const { hotspots } = await get(`/api/hotspots/search?projectKey=${key}&ps=100`)
+const { hotspots } = await get(`/api/hotspots/search?project=${key}&ps=100`)
 
 const where = (component_, line) => `${component_.replace(`${key}:`, '')}:${line ?? '-'}`
 const lines = [

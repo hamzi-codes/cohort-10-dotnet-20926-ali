@@ -68,6 +68,7 @@ public class ExceptionHandlingMiddleware(
 
         context.Response.Clear();
         context.Response.StatusCode = (int)status;
-        await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
+        await context.Response.WriteAsJsonAsync(
+            problem, options: null, contentType: "application/problem+json", context.RequestAborted);
     }
 }

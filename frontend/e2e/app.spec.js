@@ -26,7 +26,10 @@ test('a user signs up and manages a task from start to finish', async ({ page })
   await page.getByLabel('Search').fill('report')
   await page.getByRole('link', { name: 'Write the report' }).click()
 
+  // The list page has a "Status" filter too, so wait for the task itself first.
+  await expect(page.getByRole('heading', { name: 'Write the report' })).toBeVisible()
   await page.getByLabel('Status').selectOption('Completed')
+  await expect(page.getByLabel('Status')).toHaveValue('Completed')
   await expect(page.getByText('(overdue)')).toHaveCount(0)
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await page.getByRole('link', { name: /1\s*Completed/ }).click()
