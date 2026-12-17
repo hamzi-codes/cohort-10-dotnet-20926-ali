@@ -44,3 +44,23 @@ public record TaskDetailDto(
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     bool CanEdit);
+
+/// <summary>Search, filters and paging of the task list.</summary>
+public record TaskQuery
+{
+    [StringLength(200)]
+    public string? Search { get; init; }
+
+    public TaskItemStatus? Status { get; init; }
+    public TaskPriority? Priority { get; init; }
+    public int? CategoryId { get; init; }
+    public int? AssigneeId { get; init; }
+
+    [Range(1, 100_000)]
+    public int Page { get; init; } = 1;
+
+    [Range(1, 100)]
+    public int PageSize { get; init; } = 10;
+}
+
+public record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);

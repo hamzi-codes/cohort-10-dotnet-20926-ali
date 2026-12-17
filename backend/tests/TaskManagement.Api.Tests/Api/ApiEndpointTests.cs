@@ -71,7 +71,8 @@ public class ApiEndpointTests(ApiFactory factory)
             await db.SaveChangesAsync();
         }
 
-        var tasks = await mine.GetFromJsonAsync<JsonElement>("/api/tasks");
+        var page = await mine.GetFromJsonAsync<JsonElement>("/api/tasks?search=mi&status=InProgress");
+        var tasks = page.GetProperty("items");
 
         var task = Assert.Single(tasks.EnumerateArray());
         Assert.Equal("Mine", task.GetProperty("title").GetString());
@@ -126,6 +127,19 @@ public class ApiEndpointTests(ApiFactory factory)
 
         var response = await client.PostAsync("/api/tasks",
             new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("pageSize=101")]
+    [InlineData("page=0")]
+    [InlineData("status=Done")]
+    public async Task List_WithBadQuery_ReturnsBadRequest(string query)
+    {
+        var (client, _) = await SignUpAsync($"{Guid.NewGuid():N}@example.com");
+
+        var response = await client.GetAsync($"/api/tasks?{query}");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

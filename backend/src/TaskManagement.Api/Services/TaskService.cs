@@ -8,18 +8,27 @@ namespace TaskManagement.Api.Services;
 
 public class TaskService(AppDbContext db, TimeProvider timeProvider, ILogger<TaskService> logger) : ITaskService
 {
-    public async Task<IReadOnlyList<TaskSummaryDto>> ListAsync(Caller caller, CancellationToken cancellationToken = default) =>
-        await Visible(caller)
-            .AsNoTracking()
+    public async Task<PagedResult<TaskSummaryDto>> ListAsync(Caller caller, TaskQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var matches = Filter(Visible(caller).AsNoTracking(), query);
+        var total = await matches.CountAsync(cancellationToken);
+        var items = await matches
             .OrderBy(t => t.DueDate == null)
             .ThenBy(t => t.DueDate)
             .ThenBy(t => t.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .Select(t => new TaskSummaryDto(
                 t.Id, t.Title, t.Priority, t.Status, t.DueDate,
                 t.Category != null ? t.Category.Name : null,
                 t.AssigneeId,
                 t.Assignee != null ? t.Assignee.FullName : null))
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<TaskSummaryDto>(items, total, query.Page, query.PageSize);
+    }
 
     public async Task<DashboardSummaryDto> SummaryAsync(Caller caller, CancellationToken cancellationToken = default)
     {
@@ -122,6 +131,45 @@ public class TaskService(AppDbContext db, TimeProvider timeProvider, ILogger<Tas
             ? db.Tasks
             : db.Tasks.Where(t => t.CreatedById == caller.Id || t.AssigneeId == caller.Id);
     }
+
+    private static IQueryable<TaskItem> Filter(IQueryable<TaskItem> tasks, TaskQuery query)
+    {
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = $"%{EscapeLike(query.Search.Trim())}%";
+            tasks = tasks.Where(t => EF.Functions.Like(t.Title, pattern, "\\")
+                || (t.Description != null && EF.Functions.Like(t.Description, pattern, "\\")));
+        }
+
+        if (query.Status is { } status)
+        {
+            tasks = tasks.Where(t => t.Status == status);
+        }
+
+        if (query.Priority is { } priority)
+        {
+            tasks = tasks.Where(t => t.Priority == priority);
+        }
+
+        if (query.CategoryId is { } categoryId)
+        {
+            tasks = tasks.Where(t => t.CategoryId == categoryId);
+        }
+
+        if (query.AssigneeId is { } assigneeId)
+        {
+            tasks = tasks.Where(t => t.AssigneeId == assigneeId);
+        }
+
+        return tasks;
+    }
+
+    // Typed wildcards are searched for as ordinary characters.
+    private static string EscapeLike(string text) => text
+        .Replace("\\", "\\\\")
+        .Replace("%", "\\%")
+        .Replace("_", "\\_")
+        .Replace("[", "\\[");
 
     // A task the caller cannot see is reported as missing, so its existence is not revealed.
     private async Task<TaskItem> FindVisibleAsync(Caller caller, int id, CancellationToken cancellationToken) =>

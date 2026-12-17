@@ -12,8 +12,9 @@ namespace TaskManagement.Api.Controllers;
 public class TasksController(ITaskService tasks) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TaskSummaryDto>>> GetAll(CancellationToken cancellationToken) =>
-        Ok(await tasks.ListAsync(User.ToCaller(), cancellationToken));
+    public async Task<ActionResult<PagedResult<TaskSummaryDto>>> GetAll(
+        [FromQuery] TaskQuery query, CancellationToken cancellationToken) =>
+        Ok(await tasks.ListAsync(User.ToCaller(), query, cancellationToken));
 
     [HttpGet("summary")]
     public async Task<ActionResult<DashboardSummaryDto>> GetSummary(CancellationToken cancellationToken) =>

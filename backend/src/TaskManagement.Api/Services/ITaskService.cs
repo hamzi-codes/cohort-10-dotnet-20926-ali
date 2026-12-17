@@ -6,7 +6,7 @@ namespace TaskManagement.Api.Services;
 /// <summary>Task operations, limited to what the caller may see and change.</summary>
 public interface ITaskService
 {
-    Task<IReadOnlyList<TaskSummaryDto>> ListAsync(Caller caller, CancellationToken cancellationToken = default);
+    Task<PagedResult<TaskSummaryDto>> ListAsync(Caller caller, TaskQuery query, CancellationToken cancellationToken = default);
     Task<DashboardSummaryDto> SummaryAsync(Caller caller, CancellationToken cancellationToken = default);
     Task<TaskDetailDto> GetAsync(Caller caller, int id, CancellationToken cancellationToken = default);
     Task<TaskDetailDto> CreateAsync(Caller caller, TaskRequest request, CancellationToken cancellationToken = default);

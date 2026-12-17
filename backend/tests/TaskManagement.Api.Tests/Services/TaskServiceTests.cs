@@ -35,6 +35,9 @@ public sealed class TaskServiceTests : IDisposable
     private Task<TaskDetailDto> CreateAsync(string title = "Write report") =>
         _service.CreateAsync(Creator, new TaskRequest(title, AssigneeId: Assignee.Id, CategoryId: 1));
 
+    private Task<PagedResult<TaskSummaryDto>> ListAsync(Caller caller, TaskQuery? query = null) =>
+        _service.ListAsync(caller, query ?? new TaskQuery());
+
     [Fact]
     public async Task Create_SavesAllFields()
     {
@@ -70,10 +73,10 @@ public sealed class TaskServiceTests : IDisposable
     {
         await CreateAsync();
 
-        Assert.Single(await _service.ListAsync(Creator));
-        Assert.Single(await _service.ListAsync(Assignee));
-        Assert.Single(await _service.ListAsync(Admin));
-        Assert.Empty(await _service.ListAsync(Stranger));
+        Assert.Single((await ListAsync(Creator)).Items);
+        Assert.Single((await ListAsync(Assignee)).Items);
+        Assert.Single((await ListAsync(Admin)).Items);
+        Assert.Empty((await ListAsync(Stranger)).Items);
     }
 
     [Fact]
@@ -83,9 +86,52 @@ public sealed class TaskServiceTests : IDisposable
         await _service.CreateAsync(Creator, new TaskRequest("Later", DueDate: new DateOnly(2027, 2, 1)));
         await _service.CreateAsync(Creator, new TaskRequest("Soon", DueDate: new DateOnly(2027, 1, 1)));
 
-        var titles = (await _service.ListAsync(Creator)).Select(t => t.Title);
+        var titles = (await ListAsync(Creator)).Items.Select(t => t.Title);
 
         Assert.Equal(["Soon", "Later", "Someday"], titles);
+    }
+
+    [Theory]
+    [InlineData("report", null, null, "Write report")]
+    [InlineData("BUDGET", null, null, "Plan")]
+    [InlineData("100%", null, null, "100% done")]
+    [InlineData(null, TaskItemStatus.Completed, null, "100% done")]
+    [InlineData(null, null, TaskPriority.High, "Plan")]
+    public async Task List_AppliesSearchAndFilters(
+        string? search, TaskItemStatus? status, TaskPriority? priority, string expected)
+    {
+        await _service.CreateAsync(Creator, new TaskRequest("Write report"));
+        await _service.CreateAsync(Creator, new TaskRequest("Plan", "Budget numbers", TaskPriority.High));
+        await _service.CreateAsync(Creator, new TaskRequest("100% done", Status: TaskItemStatus.Completed));
+
+        var result = await ListAsync(Creator, new TaskQuery { Search = search, Status = status, Priority = priority });
+
+        Assert.Equal(expected, Assert.Single(result.Items).Title);
+    }
+
+    [Fact]
+    public async Task List_FiltersByCategoryAndAssignee()
+    {
+        await CreateAsync("Mine");
+        await _service.CreateAsync(Creator, new TaskRequest("Other"));
+
+        var result = await ListAsync(Creator, new TaskQuery { CategoryId = 1, AssigneeId = Assignee.Id });
+
+        Assert.Equal("Mine", Assert.Single(result.Items).Title);
+    }
+
+    [Fact]
+    public async Task List_ReturnsOnePageAndTheTotal()
+    {
+        foreach (var number in Enumerable.Range(1, 5))
+        {
+            await _service.CreateAsync(Creator, new TaskRequest($"Task {number}"));
+        }
+
+        var page = await ListAsync(Creator, new TaskQuery { Page = 2, PageSize = 2 });
+
+        Assert.Equal(5, page.Total);
+        Assert.Equal(["Task 3", "Task 4"], page.Items.Select(t => t.Title));
     }
 
     [Fact]
